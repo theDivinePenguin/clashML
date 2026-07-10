@@ -1,0 +1,12 @@
+[project]
+name = "clashml"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "huggingface>=0.0.1",
+    "huggingface-hub>=1.23.0",
+    "ipykernel>=7.3.0",
+    "matplotlib>=3.11.0",
+    "pandas>=3.0.3",
+    "sqlalchemy>=2.0.51",
+]
