@@ -78,24 +78,3 @@ python scripts/download_data.py --file both
 All downloaded data files will be automatically placed in the `data/` directory.
 
 ---
-
-## Uploading the Data (for Repository Owner)
-
-To upload the dataset files from your local system to your Hugging Face dataset repository, you will need a **Hugging Face Write Access Token** (which you can generate in your Hugging Face settings under Access Tokens).
-
-Run the upload script using your token:
-
-### Upload the CSV Export (548 MB)
-```bash
-python scripts/upload_data.py --token hf_YOUR_WRITE_TOKEN --file csv
-```
-
-### Upload the SQLite Database (4.15 GB)
-```bash
-python scripts/upload_data.py --token hf_YOUR_WRITE_TOKEN --file db
-```
-
-### Upload Both
-```bash
-python scripts/upload_data.py --token hf_YOUR_WRITE_TOKEN --file both
-```
