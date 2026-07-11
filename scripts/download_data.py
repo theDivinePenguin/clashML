@@ -91,7 +91,8 @@ def main():
     )
     parser.add_argument(
         "--mode",
-        help="Specify a particular game mode CSV file to download (e.g., 'Ladder', 'Ranked1v1_NewArena2')"
+        nargs="+",
+        help="Specify one or more particular game mode CSV files to download (e.g., 'Ladder', 'Ranked1v1_NewArena2')"
     )
     args = parser.parse_args()
     
@@ -108,10 +109,11 @@ def main():
         
     # Process game mode specific files
     if args.mode:
-        # Sanitize name to match output format
-        sanitized_mode = "".join(c for c in args.mode if c.isalnum() or c in ("_", "-"))
-        filename = f"clash_royale_battles_{sanitized_mode}.csv"
-        download_file(filename, data_dir)
+        for mode in args.mode:
+            # Sanitize name to match output format
+            sanitized_mode = "".join(c for c in mode if c.isalnum() or c in ("_", "-"))
+            filename = f"clash_royale_battles_{sanitized_mode}.csv"
+            download_file(filename, data_dir)
     elif args.file in ("modes", "all"):
         print(f"Downloading split game mode CSV files ({len(GAME_MODES)} modes)...")
         for mode in GAME_MODES:
