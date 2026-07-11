@@ -20,6 +20,7 @@ A machine learning project designed to analyze match metadata and predict battle
 │   ├── crawl_remaining_players.py  # Crawl player logs concurrently
 │   ├── download_data.py     # Download dataset from Hugging Face
 │   ├── upload_data.py       # Upload dataset to Hugging Face
+│   ├── split_by_game_mode.py  # Split master CSV into per-game-mode files
 │   ├── export_battles.py    # Export SQLite database to flat CSV file
 │   └── fetch_battle_log.py  # Test script to fetch single player battle log
 ├── pyproject.toml           # Project dependencies managed by uv
@@ -56,25 +57,50 @@ When you open any `.ipynb` notebook (e.g. `notebooks/1_data_exploration.ipynb`),
 The full dataset contains **1.45M battles** and is hosted on Hugging Face at:
 [raymond9326/clash-royale-battles](https://huggingface.co/datasets/raymond9326/clash-royale-battles)
 
-Due to GitHub's file size limits, the large SQLite database and CSV export are excluded from Git. You can download them programmatically using the provided utility script.
+Due to GitHub's file size limits, the large database and CSV files are excluded from Git. You can download them programmatically using the provided utility script.
 
-### Download the CSV Export (548 MB)
-This is recommended for flat tabular models like XGBoost, LightGBM, or Pandas analyses:
+### Download Main Files
+- **Master CSV Export (548 MB)**:
+  ```bash
+  python scripts/download_data.py --file csv
+  ```
+- **SQLite Database (4.15 GB)**:
+  ```bash
+  python scripts/download_data.py --file db
+  ```
+- **Both Main Files**:
+  ```bash
+  python scripts/download_data.py --file both
+  ```
+
+### Download Split Game Mode Files
+You can download files pre-split by game mode directly from Hugging Face:
+- **All Split Game Mode Sheets**:
+  ```bash
+  python scripts/download_data.py --file modes
+  ```
+- **Select Game Mode Sheets** (e.g., `Ladder` and `Crazy_Arena`):
+  ```bash
+  python scripts/download_data.py --mode Ladder Crazy_Arena
+  ```
+
+### Splitting Data Locally
+If you have already downloaded the master CSV and want to split it locally into separate game mode files sorted by `battle_time` ascending, run:
 ```bash
-python scripts/download_data.py --file csv
+python scripts/split_by_game_mode.py
 ```
 
-### Download the SQLite Database (4.15 GB)
-This contains all relational tables (`battles`, `battle_decks`, and `crawled_players`):
-```bash
-python scripts/download_data.py --file db
-```
+### Uploading to Hugging Face (Dataset Maintainers)
+To upload dataset files to Hugging Face, run the upload script with your write token:
+- **Upload All Game Mode Sheets**:
+  ```bash
+  python scripts/upload_data.py --token <YOUR_TOKEN> --file modes
+  ```
+- **Upload All Files (db + csv + modes)**:
+  ```bash
+  python scripts/upload_data.py --token <YOUR_TOKEN> --file all
+  ```
 
-### Download Both Files
-```bash
-python scripts/download_data.py --file both
-```
-
-All downloaded data files will be automatically placed in the `data/` directory.
+All downloaded and generated data files will be automatically placed in the `data/` directory and are ignored by git.
 
 ---
