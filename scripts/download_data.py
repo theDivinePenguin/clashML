@@ -66,13 +66,32 @@ def download_file(filename, output_dir):
             os.remove(dest_path)
         sys.exit(1)
 
+# List of known game modes for bulk downloads
+GAME_MODES = [
+    "Ladder", "Ranked1v1_NewArena2", "Crazy_Arena", "Ranked1v1_NewArena",
+    "CW_Battle_1v1", "Showdown_Friendly", "Challenge_AllCards_EventDeck_NoSet",
+    "TripleElixir_Ladder", "7xElixir_Ladder", "Friendly", "Draft_Competitive",
+    "PickMode", "Tournament", "DraftMode", "ClassicDecks_Friendly",
+    "Touchdown_ClanWar", "Event_RestlessDead", "RampUpElixir_Ladder",
+    "TripleElixir_Friendly", "7xElixir_Friendly", "MirrorDeck_Friendly",
+    "TripleElixir_Tournament", "Touchdown_Draft", "Rage_Ladder",
+    "Overtime_Friendly", "DraftMode_Princess", "Overtime_Tournament",
+    "DraftModeInsane", "RampUpElixir_Friendly", "DoubleElixir_Friendly",
+    "Heist_Friendly", "Rage_Friendly", "FloodHounds_Draft",
+    "Friendly_FixedDeckOrder", "DoubleElixir"
+]
+
 def main():
     parser = argparse.ArgumentParser(description="Download large dataset files for Clash Royale ML from Hugging Face.")
     parser.add_argument(
         "--file", 
-        choices=["db", "csv", "both"], 
+        choices=["db", "csv", "both", "modes", "all"], 
         default="csv", 
-        help="Specify which file to download: SQLite database ('db'), CSV export ('csv'), or 'both'. (default: csv)"
+        help="Specify which file to download: SQLite database ('db'), CSV export ('csv'), split game mode CSVs ('modes'), 'both' (db+csv), or 'all' (db+csv+modes). (default: csv)"
+    )
+    parser.add_argument(
+        "--mode",
+        help="Specify a particular game mode CSV file to download (e.g., 'Ladder', 'Ranked1v1_NewArena2')"
     )
     args = parser.parse_args()
     
@@ -80,11 +99,24 @@ def main():
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     data_dir = os.path.join(base_dir, "data")
     
-    if args.file == "db" or args.file == "both":
+    # Process main file requests
+    if args.file in ("db", "both", "all"):
         download_file(DEFAULT_DB, data_dir)
         
-    if args.file == "csv" or args.file == "both":
+    if args.file in ("csv", "both", "all"):
         download_file(DEFAULT_CSV, data_dir)
+        
+    # Process game mode specific files
+    if args.mode:
+        # Sanitize name to match output format
+        sanitized_mode = "".join(c for c in args.mode if c.isalnum() or c in ("_", "-"))
+        filename = f"clash_royale_battles_{sanitized_mode}.csv"
+        download_file(filename, data_dir)
+    elif args.file in ("modes", "all"):
+        print(f"Downloading split game mode CSV files ({len(GAME_MODES)} modes)...")
+        for mode in GAME_MODES:
+            filename = f"clash_royale_battles_{mode}.csv"
+            download_file(filename, data_dir)
 
 if __name__ == "__main__":
     main()
