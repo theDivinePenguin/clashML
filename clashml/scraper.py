@@ -10,7 +10,7 @@ from .db_manager import DatabaseManager
 # Clash Royale Developer API Credentials
 from .config import TOKEN
 
-
+# hfhhgf
 class ClashRoyaleScraper:
     def __init__(self, token=TOKEN):
         self.token = token
