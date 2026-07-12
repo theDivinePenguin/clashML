@@ -9,3 +9,4 @@ data/*.csv
 data/.~lock.*
 clashml/config.py
 data/clash_royale_battles_*.csv
+data/game_modes/
