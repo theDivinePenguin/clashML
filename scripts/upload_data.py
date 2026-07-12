@@ -46,9 +46,9 @@ def main():
     )
     parser.add_argument(
         "--file", 
-        choices=["db", "csv", "both"], 
+        choices=["db", "csv", "both", "modes", "all"], 
         default="csv", 
-        help="Which file to upload: SQLite database ('db'), CSV export ('csv'), or 'both'. (default: csv)"
+        help="Which file to upload: SQLite database ('db'), CSV export ('csv'), split game mode CSVs ('modes'), 'both' (db+csv), or 'all' (db+csv+modes). (default: csv)"
     )
     args = parser.parse_args()
     
@@ -56,10 +56,19 @@ def main():
     data_dir = os.path.join(base_dir, "data")
     
     success = True
-    if args.file == "csv" or args.file == "both":
+    if args.file in ("csv", "both", "all"):
         success = upload_file("clash_royale_battles.csv", args.repo, args.token, data_dir) and success
-    if args.file == "db" or args.file == "both":
+    if args.file in ("db", "both", "all"):
         success = upload_file("clash_royale.db", args.repo, args.token, data_dir) and success
+    if args.file in ("modes", "all"):
+        import glob
+        mode_files = glob.glob(os.path.join(data_dir, "clash_royale_battles_*.csv"))
+        if not mode_files:
+            print("No split game mode CSV files found to upload in data/ directory.")
+        else:
+            for filepath in sorted(mode_files):
+                filename = os.path.basename(filepath)
+                success = upload_file(filename, args.repo, args.token, data_dir) and success
         
     if not success:
         sys.exit(1)
