@@ -8,3 +8,4 @@ data/*.db-wal
 data/*.csv
 data/.~lock.*
 clashml/config.py
+data/game_modes/
