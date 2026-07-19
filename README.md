@@ -1,106 +1,46 @@
-# Clash Royale ML Project
+# ClashML - Clash Royale Meta Analyzer
 
-A machine learning project designed to analyze match metadata and predict battle outcomes (win/loss) using a dataset of over **1.45 million** Clash Royale battles.
-
----
+ClashML is a machine learning project that leverages a Contrastive Matchup Neural Network to analyze millions of Clash Royale battles. It builds a high-dimensional latent space of card synergies, predicts matchup advantages, dynamically discovers meta archetypes via HDBSCAN clustering, and suggests optimal deck modifications.
 
 ## Project Structure
-
-```text
-├── clashml/                 # Core Python package
-│   ├── config.py            # API credentials & configurations
-│   ├── db_manager.py        # SQLite Database connection and operations
-│   ├── models.py            # SQLAlchemy database models
-│   └── scraper.py           # Scraper to fetch battle logs from Clash Royale API
-├── data/                    # Data directory (Git-ignored for large files)
-│   └── battle_log.json      # Sample raw API response
-├── notebooks/               # Jupyter Notebooks for exploration and modeling
-│   └── 1_data_exploration.ipynb
-├── scripts/                 # Utility scripts
-│   ├── crawl_remaining_players.py  # Crawl player logs concurrently
-│   ├── download_data.py     # Download dataset from Hugging Face
-│   ├── upload_data.py       # Upload dataset to Hugging Face
-│   ├── split_by_game_mode.py  # Split master CSV into per-game-mode files
-│   ├── export_battles.py    # Export SQLite database to flat CSV file
-│   └── fetch_battle_log.py  # Test script to fetch single player battle log
-├── pyproject.toml           # Project dependencies managed by uv
-└── uv.lock                  # Lockfile for precise package installation
-```
-
----
+The repository is designed to be lightweight and strictly focused on the ML pipeline:
+- `model21.py`: Trains the PyTorch neural network and generates the 128D latent space embeddings.
+- `deck_assessments.py`: Houses the **AI Deck Optimizer** (suggests 1-card swaps to improve meta-matchups) and the **Archetype Profiler** (groups similar decks).
+- `plot_archetypes.py`: Generates a massive 40x30 inch high-resolution visual map of the meta.
+- `plot_interactive.py`: Generates an interactive Plotly HTML map of the meta where you can hover over points to see exact deck contents.
+- `clashml/`: The backend data-collection utility package.
+- `scripts/`: Useful utilities for managing data.
+- `archive/`: Old iterations, scrapers, and Jupyter notebooks.
 
 ## Getting Started
 
-### 1. Installation
+### 1. Download the Embeddings Dataset
+Because the generated latent numpy arrays are over 460 MB, they exceed GitHub's 100MB file limit and are hosted on Hugging Face.
 
-This project uses [uv](https://github.com/astral-sh/uv) to manage python dependencies.
-
-To install dependencies and set up the virtual environment (`.venv`), run:
+To pull the data so you can run the optimizer, simply run the included download script:
 ```bash
-uv sync
+uv run python scripts/pull_embeddings_from_hf.py
 ```
+This will automatically download the required `embeddings/` folder directly into your workspace.
 
-### 2. Jupyter Notebook Environment Setup
-
-If you are using Jupyter Notebooks or VS Code, register the project's virtual environment kernel so that packages like `pandas` and `matplotlib` can be found:
+### 2. Using the AI Deck Optimizer
+Once you have the embeddings downloaded, you can query the contrastive network to see how you can improve your deck against the current meta.
 
 ```bash
-.venv/bin/python -m ipykernel install --user --name clashml --display-name "Python (clashml)"
+uv run python deck_assessments.py
 ```
+The script will evaluate hundreds of potential 1-card swaps for your deck and output the mathematical "Win Advantage" you gain or lose against the top 5,000 decks in the game.
 
-When you open any `.ipynb` notebook (e.g. `notebooks/1_data_exploration.ipynb`), make sure to select the **Python (clashml)** kernel from the kernel selector.
-
----
-
-## Accessing the Data (Hugging Face)
-
-The full dataset contains **1.45M battles** and is hosted on Hugging Face at:
-[raymond9326/clash-royale-battles](https://huggingface.co/datasets/raymond9326/clash-royale-battles)
-
-Due to GitHub's file size limits, the large database and CSV files are excluded from Git. You can download them programmatically using the provided utility script.
-
-### Download Main Files
-- **Master CSV Export (548 MB)**:
-  ```bash
-  python scripts/download_data.py --file csv
-  ```
-- **SQLite Database (4.15 GB)**:
-  ```bash
-  python scripts/download_data.py --file db
-  ```
-- **Both Main Files**:
-  ```bash
-  python scripts/download_data.py --file both
-  ```
-
-### Download Split Game Mode Files
-You can download files pre-split by game mode directly from Hugging Face:
-- **All Split Game Mode Sheets**:
-  ```bash
-  python scripts/download_data.py --file modes
-  ```
-- **Select Game Mode Sheets** (e.g., `Ladder` and `Crazy_Arena`):
-  ```bash
-  python scripts/download_data.py --mode Ladder Crazy_Arena
-  ```
-
-### Splitting Data Locally
-If you have already downloaded the master CSV and want to split it locally into separate game mode files sorted by `battle_time` ascending, run:
+### 3. Visualizing the Meta
+To explore the landscape of Clash Royale archetypes, you can run the interactive plotter:
 ```bash
-python scripts/split_by_game_mode.py
+uv run python plot_interactive.py
 ```
+This will use UMAP and HDBSCAN to map out every meta deck into a 2D interactive HTML graph. You can double click on clusters to isolate them, or hover over points to see the exact 8 cards being run!
 
-### Uploading to Hugging Face (Dataset Maintainers)
-To upload dataset files to Hugging Face, run the upload script with your write token:
-- **Upload All Game Mode Sheets**:
-  ```bash
-  python scripts/upload_data.py --token <YOUR_TOKEN> --file modes
-  ```
-- **Upload All Files (db + csv + modes)**:
-  ```bash
-  python scripts/upload_data.py --token <YOUR_TOKEN> --file all
-  ```
-
-All downloaded and generated data files will be automatically placed in the `data/` directory and are ignored by git.
-
----
+## Development
+If you want to retrain the model on new data, you will need the raw `.csv` battle logs (hosted on Hugging Face). Once downloaded to the `data/` folder, run:
+```bash
+uv run python model21.py
+```
+This will train the network, re-generate the latent vectors, and update the weights in `embeddings/model.pt`.
