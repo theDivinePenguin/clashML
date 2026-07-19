@@ -118,6 +118,10 @@ uv run python plot_interactive.py
 ```
 This drops an `archetypes_interactive.html` file into your `results/` folder. Open it in any modern web browser to zoom, pan, toggle clusters, and hover over individual points to inspect the 8 cards comprising that specific deck.
 
+Here is a static preview of the high-resolution archetype mapping:
+
+![Clash Royale Meta Archetypes](results/archetypes_highres.png)
+
 *(Note: UMAP/HDBSCAN clustering is computationally heavy. Running these scripts may take a few minutes on standard multi-core CPUs).*
 
 ---
