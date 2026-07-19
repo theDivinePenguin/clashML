@@ -3,10 +3,15 @@ name = "clashml"
 version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
+    "hdbscan>=0.8.44",
     "huggingface>=0.0.1",
     "huggingface-hub>=1.23.0",
     "ipykernel>=7.3.0",
+    "lightgbm>=4.6.0",
     "matplotlib>=3.11.0",
     "pandas>=3.0.3",
+    "plotly>=6.9.0",
+    "scikit-learn>=1.9.0",
     "sqlalchemy>=2.0.51",
+    "umap-learn>=0.5.12",
 ]
