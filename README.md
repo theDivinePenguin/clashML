@@ -7,10 +7,48 @@ ClashML is an advanced machine learning project designed to reverse-engineer the
 The pipeline relies on three main analytical pillars:
 
 ### 1. Contrastive Matchup Neural Network (`model21.py`)
-Rather than simply looking at win rates, ClashML trains a custom PyTorch model using a **Bilinear Advantage Matrix**. 
-- It encodes each 8-card deck into a **128-dimensional latent vector** by summing up learned embedding weights for each card.
-- To predict a matchup, it calculates the bilinear interaction between Player A's deck vector and Player B's deck vector. 
-- The network is trained contrastively: it learns to pull synergistic cards together in the latent space and push countered cards apart, perfectly capturing the nuanced rock-paper-scissors dynamics of the game.
+Rather than simply looking at win rates, ClashML trains a custom PyTorch model using a **Bilinear Advantage Matrix** to learn structural synergy. 
+
+Here is exactly how the network predicts if Deck A will beat Deck B:
+
+```mermaid
+graph TD
+    subgraph Input
+        A[Deck A: 8 Cards]
+        B[Deck B: 8 Cards]
+    end
+
+    subgraph Embedding Layer
+        E1[Lookup 128D Embeddings for Deck A]
+        E2[Lookup 128D Embeddings for Deck B]
+        S1[Sum to single 128D Vector A]
+        S2[Sum to single 128D Vector B]
+    end
+
+    subgraph Bilinear Advantage Core
+        W[Advantage Matrix W: 128x128]
+        M[Deck A * W * Deck B^T]
+    end
+
+    subgraph Output
+        Bias[Add Deck Biases]
+        P[Final Logit Score]
+        Win[Score > 0 : Deck A Wins<br>Score < 0 : Deck B Wins]
+    end
+
+    A --> E1 --> S1
+    B --> E2 --> S2
+    S1 --> M
+    W --> M
+    S2 --> M
+    M --> Bias --> P --> Win
+```
+
+**Step-by-Step Breakdown:**
+1. **Encoding:** The network takes your 8 cards and looks up their individual 128-dimensional weights. It adds them all together to create a single 128D "Deck Vector" that represents your deck's structural identity.
+2. **Matchup Calculation:** It takes Deck A's vector, Deck B's vector, and multiplies them together through the core `Advantage Matrix`. This matrix physically learned which synergies counter other synergies.
+3. **Prediction:** The output is a raw number (logit). If it's positive, Deck A has the matchup advantage. If it's negative, Deck B has the advantage.
+4. **Training:** During training, if the model predicts wrong, it physically moves the card embeddings in the 128D space, pulling highly synergistic cards closer together and pushing hard counters apart.
 
 ### 2. AI Deck Optimizer (`deck_assessments.py`)
 Using the trained latent space, the optimizer algorithm evaluates your deck against a gauntlet of the top 5,000 most common decks in the current meta.
